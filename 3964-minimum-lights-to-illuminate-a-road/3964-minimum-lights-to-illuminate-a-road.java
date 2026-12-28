@@ -1,24 +1,31 @@
 class Solution {
     public int minLights(int[] lights) {
         int n = lights.length;
-        int[] lit = new int[n + 1];
+        int reach = -1;
+
         for (int i = 0; i < n; i++) {
-            int v = lights[i];
-            if (v > 0) {
-                lit[Math.max(0, i - v)]++;
-                lit[Math.min(n, i + v + 1)]--;
+            if (lights[i] > 0) {
+                reach = Math.max(reach, i + lights[i]);
+            } else if (i <= reach) {
+                lights[i] = -1;
             }
         }
 
-        Arrays.parallelPrefix(lit, Integer::sum);  // from the two ends to bulbs per cell
-        int ans = 0;
-        for (int i = 0; i < n;)
-            if (lit[i] > 0) {
-                i++;
-            } else {  // dark: a new bulb at i + 1 lights i, i + 1, i + 2
-                ans++;
-                i += 3;
+        int left = n, gap = 0, ans = 0;
+
+        for (int i = n - 1; i >= 0; i--) {
+            if (lights[i] > 0) {
+                left = Math.min(left, i - lights[i]);
             }
-        return ans;
+
+            if (lights[i] == 0 && i < left) {
+                gap++;
+            } else {
+                ans += (gap + 2) / 3;
+                gap = 0;
+            }
+        }
+
+        return ans + (gap + 2) / 3;
     }
 }
